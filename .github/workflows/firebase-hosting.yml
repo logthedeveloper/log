@@ -11,14 +11,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure clean Hosting site logtransportv6 exists
+      - name: Wipe old versions from logtransportv5 to free 10GB quota
         env:
-          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOGTRANSPORTV5 }}
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOGTRANSPORTV5 }}
         run: |
-          echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > /tmp/sa.json
-          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
-          npx firebase-tools hosting:sites:create logtransportv6 --project logtransportv5 || true
-          rm -f /tmp/sa.json
+          pip install -q google-auth requests
+          python3 - << 'PYEOF'
+          import os, json, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+
+          info = json.loads(os.environ["SA_JSON"])
+          creds = service_account.Credentials.from_service_account_info(
+              info, scopes=["https://www.googleapis.com/auth/firebase.hosting"]
+          )
+          creds.refresh(Request())
+          headers = {"Authorization": f"Bearer {creds.token}"}
+
+          # Check all versions on the old logtransportv5 site
+          url = "https://firebasehosting.googleapis.com/v1beta1/projects/logtransportv5/sites/logtransportv5/versions?pageSize=100"
+          resp = requests.get(url, headers=headers).json()
+          versions = resp.get("versions", [])
+          print(f"Found {len(versions)} versions on logtransportv5")
+
+          for v in versions:
+              name = v["name"]
+              status = v.get("status")
+              print(f"Version: {name} | Status: {status}")
+              if status != "DELETED":
+                  r = requests.patch(
+                      f"https://firebasehosting.googleapis.com/v1beta1/{name}?updateMask=status",
+                      headers=headers,
+                      json={"status": "DELETED"}
+                  )
+                  print(f"  -> PATCH status: {r.status_code} {r.text}")
+          PYEOF
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -26,4 +53,3 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOGTRANSPORTV5 }}
           channelId: live
           projectId: logtransportv5
-          target: ""
