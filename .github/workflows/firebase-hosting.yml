@@ -11,35 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Free Firebase Hosting storage quota
+      - name: Ensure clean Hosting site logtransportv6 exists
         env:
           GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOGTRANSPORTV5 }}
         run: |
           echo "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > /tmp/sa.json
           export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
-
-          # 1. Delete any non-live preview channels
-          CHANNELS=$(npx firebase-tools hosting:channel:list --project logtransportv5 --json | jq -r '.result.channels[].name | split("/")[-1]' | grep -v '^live$' || true)
-          for ch in $CHANNELS; do
-            echo "Deleting preview channel: $ch"
-            npx firebase-tools hosting:channel:delete "$ch" --project logtransportv5 --force || true
-          done
-
-          # 2. Mark older FINALIZED versions as DELETED to free the 10GB Spark storage quota
-          TOKEN=$(gcloud auth activate-service-account --key-file=/tmp/sa.json --quiet && gcloud auth print-access-token)
-          VERSIONS=$(curl -s -H "Authorization: Bearer $TOKEN" \
-            "https://firebasehosting.googleapis.com/v1beta1/projects/logtransportv5/sites/logtransportv5/versions?filter=status%3DFINALIZED" \
-            | jq -r '.versions[1:][].name' || true)
-
-          for ver in $VERSIONS; do
-            echo "Freeing storage from old version: $ver"
-            curl -s -X PATCH \
-              -H "Authorization: Bearer $TOKEN" \
-              -H "Content-Type: application/json" \
-              -d '{"status":"DELETED"}' \
-              "https://firebasehosting.googleapis.com/v1beta1/${ver}?updateMask=status" > /dev/null || true
-          done
-
+          npx firebase-tools hosting:sites:create logtransportv6 --project logtransportv5 || true
           rm -f /tmp/sa.json
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
@@ -48,3 +26,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOGTRANSPORTV5 }}
           channelId: live
           projectId: logtransportv5
+          target: ""
