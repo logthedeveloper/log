@@ -4,7 +4,7 @@
     <script>
       window.gameconfig = {
         name: "final fantasy",
-        url: "https://cdn.jsdelivr.net/gh/shayderrr/emulator@bfb99062c94e18c4da35f708053f22d6de527efa/finalfantasyIX/Final%20Fantasy%20IX%20(USA%2C%20Canada)%20(Disc%201)%20(Rev%201).bin",
+        url: "https://cdn.statically.io/gh/shayderrr/emulator@bfb99062c94e18c4da35f708053f22d6de527efa/finalfantasyIX/Final%20Fantasy%20IX%20(USA%2C%20Canada)%20(Disc%201)%20(Rev%201).bin",
         core: "psx",
         min: 1,
         max: 38,
@@ -104,11 +104,11 @@ getParts("asd.js", 0, 100)
           EJS_gameName = window.gameconfig.name;
           EJS_color = "#0064ff";
           EJS_startOnLoaded = true;
-          EJS_pathtodata = "https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+          EJS_pathtodata = "https://cdn.statically.io/gh/genizy/emu@master/";
           EJS_gameUrl = gameUrl;
           const script = document.createElement("script");
           script.src =
-            "https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
+            "https://cdn.statically.io/gh/genizy/emu@master/loader.js";
           document.body.appendChild(script);
         })
         .catch((error) => {

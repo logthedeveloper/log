@@ -45,7 +45,7 @@
     <div id="epiphany-note">Hosted by Epiphany</div>
     <div id="ruffle-container"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle"></script>
+    <script src="https://cdn.statically.io/npm/@ruffle-rs/ruffle"></script>
     
     <script>
         window.RufflePlayer = window.RufflePlayer || {};
@@ -56,8 +56,8 @@
         const BRANCH = "main";
         const FILE_NAME = "628617_DinoRunPD-working.swf";
 
-        const gameUrl = `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${REPO_NAME}@${BRANCH}/${FILE_NAME}`;
-        const baseUrl = `https://cdn.jsdelivr.net/gh/${GITHUB_USER}/${REPO_NAME}@${BRANCH}/`;
+        const gameUrl = `https://cdn.statically.io/gh/${GITHUB_USER}/${REPO_NAME}@${BRANCH}/${FILE_NAME}`;
+        const baseUrl = `https://cdn.statically.io/gh/${GITHUB_USER}/${REPO_NAME}@${BRANCH}/`;
 
         window.RufflePlayer.config = {
             "letterbox": "on",

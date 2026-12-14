@@ -75,7 +75,7 @@ frame.go("https://example.com");
 ```html
 <script src="/scramjet/scramjet.js"></script>
 <script src="/controller/controller.api.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.1/dist/index.js"></script>
+<script src="https://cdn.statically.io/npm/@mercuryworkshop/epoxy-transport@3.0.1/dist/index.js"></script>
 ```
 
 Don't switch these to `type="module"` or `import`. The bundles put their API on
@@ -152,8 +152,8 @@ Swap the vendored files for the version you want:
 
 ```sh
 V=2.0.67-alpha.1
-curl -o scramjet/scramjet.js   "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@$V/dist/scramjet.js"
-curl -o scramjet/scramjet.wasm "https://cdn.jsdelivr.net/npm/@mercuryworkshop/scramjet@$V/dist/scramjet.wasm"
+curl -o scramjet/scramjet.js   "https://cdn.statically.io/npm/@mercuryworkshop/scramjet@$V/dist/scramjet.js"
+curl -o scramjet/scramjet.wasm "https://cdn.statically.io/npm/@mercuryworkshop/scramjet@$V/dist/scramjet.wasm"
 # controller/ comes from @mercuryworkshop/scramjet-controller
 ```
 

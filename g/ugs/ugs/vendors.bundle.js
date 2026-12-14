@@ -283387,7 +283387,7 @@ Licensed under MIT. https://github.com/101arrowz/fflate/blob/master/LICENSE
 					);
 
 				const DEFAULT_PROFILES_PATH =
-					'https://cdn.jsdelivr.net/npm/@webxr-input-profiles/assets@1.0/dist/profiles';
+					'https://cdn.statically.io/npm/@webxr-input-profiles/assets@1.0/dist/profiles';
 				const DEFAULT_PROFILE = 'generic-trigger';
 
 				function XRControllerModel() {

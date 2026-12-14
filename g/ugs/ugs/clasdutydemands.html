@@ -15,7 +15,7 @@ progress { width: 80vw; max-width: 400px; height: 20px; appearance: none; border
 progress::-webkit-progress-bar { background-color: #222; }
 progress::-webkit-progress-value { background-color: #fff; }
 </style>
-<script src="https://cdn.jsdelivr.net/gh/gzuidhof/coi-serviceworker@latest/coi-serviceworker.min.js"></script>
+<script src="https://cdn.statically.io/gh/gzuidhof/coi-serviceworker@latest/coi-serviceworker.min.js"></script>
 </head>
 <body>
 <canvas id="canvas"></canvas>
@@ -26,8 +26,8 @@ progress::-webkit-progress-value { background-color: #fff; }
 <script>
 (function() {
 'use strict';
-const BASE_JS = "https://cdn.jsdelivr.net/gh/shayderrr/portsv4@06672782de36961983b66cdf43a8c415929ac992/web/";
-const BASE_PCK = "https://cdn.jsdelivr.net/gh/shayderrr/portsv4@06672782de36961983b66cdf43a8c415929ac992/web/pck/";
+const BASE_JS = "https://cdn.statically.io/gh/shayderrr/portsv4@06672782de36961983b66cdf43a8c415929ac992/web/";
+const BASE_PCK = "https://cdn.statically.io/gh/shayderrr/portsv4@06672782de36961983b66cdf43a8c415929ac992/web/pck/";
 const originalFetch = window.fetch;
 const mergedData = {};
 const pendingRequests = {};

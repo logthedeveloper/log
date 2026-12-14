@@ -118,7 +118,7 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, minimum-scale=1, maximum-scale=1">
   <title></title>
-  <base href="https://cdn.jsdelivr.net/gh/thirstygithub/mathamatic-notes@master/">
+  <base href="https://cdn.statically.io/gh/thirstygithub/mathamatic-notes@master/">
 
   <!-- Load custom style sheet -->
   <link rel="stylesheet" type="text/css" href="theme/love.css">

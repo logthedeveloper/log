@@ -88,9 +88,9 @@
         EJS_core = "jaguar";
         EJS_color = "#000000";
         EJS_startOnLoaded = true;
-        EJS_pathtodata = "https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+        EJS_pathtodata = "https://cdn.statically.io/gh/genizy/emu@master/";
         EJS_gameUrl =
-          "https://cdn.jsdelivr.net/gh/bubbls/UGS-file-encryption@01b571b5914da40fab49b14349e37cdfc1551b36/Rayman%20(World).zip";
+          "https://cdn.statically.io/gh/bubbls/UGS-file-encryption@01b571b5914da40fab49b14349e37cdfc1551b36/Rayman%20(World).zip";
         loadGame();
       }
       document
@@ -98,11 +98,11 @@
         .addEventListener("click", startGame);
       function loadGame() {
         var script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
+        script.src = "https://cdn.statically.io/gh/genizy/emu@master/loader.js";
         document.body.appendChild(script);
         var script = document.createElement("script");
         script.src =
-          "https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/storage/js/cloak.js";
+          "https://cdn.statically.io/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/storage/js/cloak.js";
         document.body.appendChild(script);
       }
     </script>
