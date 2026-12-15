@@ -166,46 +166,14 @@
         <p id="loaderMsg"></p>
     </div>
 
-    <script src="/vendor/scramjet/1.1.0/scramjet.all.js"></script>
+    <script src="/scramjet/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mercuryworkshop/epoxy-transport@3.0.2/dist/index.js"></script>
 
-    <script type="module">
-        import { BareClient, BareMuxConnection } from "/vendor/bare-mux/2.1.9/index.mjs";
-
-        const { ScramjetController } = self.$scramjetLoadController();
-        const wispCandidates = [
-            // Breeze pool.
-            "wss://mathematics.kristenblackburnvolleyballcamps.com/wind/",
-            "wss://mathematics.southpadreislandkiteboarding.com/wind/",
-            "wss://mathematics.bananadogstore.com/wind/",
-            "wss://mathematics.aplusmartialarts-templehills.com/wind/",
-            "wss://mathematics.actingoutdoor.com/wind/",
-            "wss://mathematics.restorecounselingcenter.org/wind/",
-            // Cherri pool.
-            "wss://shop.kristenblackburnvolleyballcamps.com/wi/",
-            "wss://learn.southpadreislandkiteboarding.com/wi/",
-            "wss://bananadogstore.com/socket/",
-            "wss://aplusmartialarts-templehills.com/socket/",
-            "wss://actingoutdoor.com/socket/",
-            "wss://restorecounselingcenter.org/socket/",
-            "wss://fern.best/wisp/",
-            "wss://fern.best/socket/",
-            "wss://kristenblackburnvolleyballcamps.com/socket/",
-            "wss://southpadreislandkiteboarding.com/socket/",
-            // Previously configured endpoints.
-            "wss://api.scvmath.org/wi/",
-            "wss://boxcasa.net/wi/"
-        ];
-        let wispUrl = "";
-        const scramjetFiles = {
-            wasm: "/vendor/scramjet/1.1.0/scramjet.wasm.wasm",
-            all: "/vendor/scramjet/1.1.0/scramjet.all.js",
-            sync: "/vendor/scramjet/1.1.0/scramjet.sync.js"
-        };
-        const serviceWorkerUrl = "/sw.js";
-        const bareMux = new BareMuxConnection("/vendor/bare-mux/2.1.9/worker.js");
-        let bareClient = null;
-        const libcurlPath = "/vendor/libcurl-transport/1.5.0/index.mjs";
-        const endpointProbeTimeout = 6000;
+    <script>
+        const { Controller } = $scramjetController;
+        const { defaultConfig } = $scramjet;
+        const EpoxyTransport = self.EpoxyTransport.default;
 
         const iframe = document.getElementById("browserFrame");
         const urlInput = document.getElementById("urlInput");
@@ -242,128 +210,6 @@
             loader.classList.add("hide");
             setTimeout(() => (loader.style.display = "none"), 400);
         }
-
-        function waitForServiceWorkerControl() {
-            const expectedScriptUrl = new URL(serviceWorkerUrl, window.location.href).href;
-            const currentController = navigator.serviceWorker.controller;
-            if (currentController?.scriptURL === expectedScriptUrl) {
-                return Promise.resolve(currentController);
-            }
-
-            return new Promise((resolve, reject) => {
-                const onControllerChange = () => {
-                    const controller = navigator.serviceWorker.controller;
-                    if (controller?.scriptURL !== expectedScriptUrl) return;
-
-                    clearTimeout(timeout);
-                    navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-                    resolve(controller);
-                };
-                const timeout = setTimeout(() => {
-                    navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
-                    reject(new Error("The Scramjet service worker did not take control. Check your connection and reload."));
-                }, 30000);
-
-                navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
-                onControllerChange();
-            });
-        }
-
-        // The worker may open Scramjet's database before the page controller initializes it.
-        const scramjetObjectStores = [
-            "config",
-            "cookies",
-            "redirectTrackers",
-            "referrerPolicies",
-            "publicSuffixList"
-        ];
-
-        function openScramjetDatabase() {
-            return new Promise((resolve, reject) => {
-                const request = indexedDB.open("$scramjet", 1);
-                request.onupgradeneeded = () => {
-                    for (const store of scramjetObjectStores) {
-                        if (!request.result.objectStoreNames.contains(store)) {
-                            request.result.createObjectStore(store);
-                        }
-                    }
-                };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error ?? new Error("Could not open Scramjet storage."));
-            });
-        }
-
-        function deleteScramjetDatabase() {
-            return new Promise((resolve, reject) => {
-                const request = indexedDB.deleteDatabase("$scramjet");
-                const timeout = setTimeout(() => {
-                    reject(new Error("Scramjet storage is still open. Close other tabs of this site and reload to repair it."));
-                }, 15000);
-                request.onsuccess = () => {
-                    clearTimeout(timeout);
-                    resolve();
-                };
-                request.onerror = () => {
-                    clearTimeout(timeout);
-                    reject(request.error ?? new Error("Could not repair Scramjet storage."));
-                };
-            });
-        }
-
-        async function ensureScramjetDatabase() {
-            let database = await openScramjetDatabase();
-            const missingStores = scramjetObjectStores.filter(store => !database.objectStoreNames.contains(store));
-            database.close();
-
-            if (missingStores.length) {
-                await deleteScramjetDatabase();
-                database = await openScramjetDatabase();
-                const stillMissing = scramjetObjectStores.filter(store => !database.objectStoreNames.contains(store));
-                database.close();
-                if (stillMissing.length) {
-                    throw new Error(`Could not create Scramjet storage stores: ${stillMissing.join(", ")}`);
-                }
-            }
-        }
-
-        async function findWorkingWisp(destination) {
-            for (const [index, candidate] of wispCandidates.entries()) {
-                setStatus(`Testing Wisp ${index + 1}/${wispCandidates.length}...`);
-                let timeout;
-
-                try {
-                    await bareMux.setTransport(libcurlPath, [{ websocket: candidate }]);
-                    bareClient ??= new BareClient();
-                    const abortController = new AbortController();
-                    const probe = bareClient.fetch(destination, {
-                        method: "GET",
-                        headers: { Range: "bytes=0-0" },
-                        signal: abortController.signal
-                    });
-                    const response = await Promise.race([
-                        probe,
-                        new Promise((resolve, reject) => {
-                            timeout = setTimeout(() => {
-                                abortController.abort();
-                                reject(new Error(`Destination check timed out after ${endpointProbeTimeout / 1000}s`));
-                            }, endpointProbeTimeout);
-                        })
-                    ]);
-                    clearTimeout(timeout);
-                    await response.body?.cancel();
-                    console.info("Selected Wisp endpoint", candidate, `HTTP ${response.status}`);
-                    return candidate;
-                } catch (error) {
-                    clearTimeout(timeout);
-                    console.warn(`Wisp endpoint failed destination check: ${candidate}`, error);
-                }
-            }
-
-            throw new Error(
-                `No Wisp endpoint could reach ${new URL(destination).host}. ` +
-                `Tried ${wispCandidates.length} configured endpoints. See the console for details.`
-            );
-        }
         
         // Only hide once the real page has started loading (ignores the blank iframe's first load event)
         iframe.addEventListener("load", () => {
@@ -371,27 +217,37 @@
         });
         
         // Safety net so it never gets stuck forever
-        setTimeout(hideLoader, 125000);
+        setTimeout(hideLoader, 20000);
 
         async function init() {
             try {
                 setStatus("Initializing...");
 
                 await navigator.serviceWorker.ready;
-                await waitForServiceWorkerControl();
-                wispUrl = await findWorkingWisp(startUrl);
 
-                scramjet = new ScramjetController({
-                    prefix: "/~/sj/",
-                    files: scramjetFiles
+                const serviceworker =
+                    navigator.serviceWorker.controller ??
+                    (await navigator.serviceWorker.ready).active;
+
+                const transport = new EpoxyTransport({
+                    wisp: "wss://api.scvmath.org/wi/"
                 });
-                await scramjet.init();
+
+                await transport.init();
+
+                scramjet = new Controller({
+                    serviceworker,
+                    transport,
+                    scramjetConfig: defaultConfig
+                });
+
+                await scramjet.wait();
 
                 frame = scramjet.createFrame(iframe);
                 navStarted = true;  
                 frame.go(startUrl); // Loads either the embed URL or example.com
 
-                setStatus(`Ready · ${new URL(wispUrl).host}`);
+                setStatus("Ready");
             } catch (e) {
                 console.error(e);
                 setStatus(e.message, true);
@@ -407,30 +263,13 @@
         }
 
         document.getElementById("goBtn").onclick = go;
-        document.getElementById("backBtn").onclick = () => {
-            frame?.back();
-        };
-        document.getElementById("forwardBtn").onclick = () => {
-            frame?.forward();
-        };
-        document.getElementById("reloadBtn").onclick = () => {
-            frame?.reload();
-        };
 
         urlInput.addEventListener("keydown", e => {
             if (e.key === "Enter") go();
         });
 
         if ("serviceWorker" in navigator) {
-            ensureScramjetDatabase()
-                .then(() => navigator.serviceWorker.register(serviceWorkerUrl, { updateViaCache: "none" }))
-                .then(init)
-                .catch(e => {
-                    console.error(e);
-                    setStatus(e.message, true);
-                    document.getElementById("spinner").style.display = "none";
-                    loaderMsg.textContent = e.message;
-                });
+            navigator.serviceWorker.register("/sw.js").then(init);
         } else {
             setStatus("No service worker support", true);
         }
