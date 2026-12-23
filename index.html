@@ -275,6 +275,31 @@
         }
     </script>
     <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+  import { getDatabase, ref, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+
+  if (window.self !== window.top) {
+    const app = initializeApp({
+      apiKey: "AIzaSyDc0Xxaip_EKAWPhymuIS99KsMID8kSxLg",
+      authDomain: "logtransportv5.firebaseapp.com",
+      databaseURL: "https://logtransportv5-default-rtdb.firebaseio.com",
+      projectId: "logtransportv5",
+      appId: "1:944955995381:web:d79f965b989f0b4d6cc1bc"
+    }, "embedTracker"); // named, so it won't clash with your existing app
+
+    const chain = location.ancestorOrigins;
+    const parent = chain?.[0] || document.referrer || "unknown";
+    const top = chain?.[chain.length - 1] || parent;
+
+    push(ref(getDatabase(app), "embeds"), {
+      parent: parent.slice(0, 500),
+      top: top.slice(0, 500),
+      page: location.pathname.slice(0, 500),
+      at: serverTimestamp()
+    }).catch(console.error);
+  }
+</script>
+    <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
 
